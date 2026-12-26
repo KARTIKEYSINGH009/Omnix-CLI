@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import json
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -112,3 +115,27 @@ def test_chat_text_is_never_a_cli_option(tmp_path: Path, message: str) -> None:
     assert bridge._command_args(message) == ["chat", "--", message]
     assert bridge._command_args("//help") == ["chat", "--", "/help"]
     assert bridge._command_args("/chat --help") == ["chat", "--help"]
+
+
+def test_native_bridge_starts_without_python_terminal_ui(tmp_path: Path) -> None:
+    """Native clients need project data and command metadata without the Python UI."""
+    StateManager(tmp_path).init_project(project_name="Plain sessions")
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import runpy, sys; sys.modules['prompt_toolkit'] = None; "
+            "runpy.run_module('omnix_cli.bridge', run_name='__main__')",
+            "--workspace",
+            str(tmp_path),
+        ],
+        input='{"version":1,"type":"shutdown"}\n',
+        text=True,
+        capture_output=True,
+        timeout=10,
+        check=True,
+    )
+    ready = json.loads(result.stdout)
+    assert ready["event"] == "ready"
+    assert ready["project"] == "Plain sessions"
+    assert any(command["name"] == "init" for command in ready["commands"])

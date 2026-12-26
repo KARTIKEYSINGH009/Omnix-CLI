@@ -118,9 +118,12 @@ jobs:
           rustup toolchain install stable --profile minimal
           sh packaging/build-launcher.sh
 
+      - name: Prepare the locked Python environment before timed terminal startup
+        run: uv sync --directory cli/engine --frozen --extra dev --compile-bytecode
+
       - name: Exercise the native terminal in a pseudo-terminal
         env:
           OMNIX_NATIVE_BINARY: ${{ github.workspace }}/cli/terminal/target/release/omnix
         run: >-
-          uv run --directory cli/engine --frozen --extra dev pytest -q
+          uv run --directory cli/engine --no-sync pytest -q --durations=5
           tests/test_tui_terminal.py -k native
