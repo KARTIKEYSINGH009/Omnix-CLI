@@ -33,6 +33,7 @@ COMPONENTS = {
 }
 PLATFORMS = ("macOS", "Linux", "Windows")
 CATALOG = {
+    "roadmap: approved": ("0e8a16", "Approved by maintainers for the public roadmap"),
     **TYPES,
     "needs-triage": ("fbca04", "Review and classify this issue"),
     "type: tracking": ("d4c5f9", "Coordinate related issues"),

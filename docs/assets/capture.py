@@ -113,6 +113,7 @@ def main() -> None:
             "OMNIX_PYTHON": str(engine),
             "PYTHONDONTWRITEBYTECODE": "1",
         }
+        started = time.monotonic()
         process = subprocess.Popen(
             [str(binary), "--workspace", str(workspace)],
             stdin=slave,
@@ -141,6 +142,11 @@ def main() -> None:
 
         try:
             wait_for("Omnix account not connected")
+            elapsed = round((time.monotonic() - started) * 1000)
+            if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
+                with open(summary, "a", encoding="utf-8") as stream_out:
+                    stream_out.write(f"- Terminal ready in {elapsed} ms\n")
+            print(f"Terminal ready in {elapsed} ms")
             render(screen, "omnix-welcome.png")
             os.write(master, b"/")
             wait_for("Commands")

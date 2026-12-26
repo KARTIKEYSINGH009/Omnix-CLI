@@ -284,3 +284,5 @@ who have helped improve Omnix CLI. Report problems in
 [GitHub Issues](https://github.com/Omnix-hq/Omnix-CLI/issues) or follow the
 [security policy](SECURITY.md) for private reports. The project uses the
 [MIT license](LICENSE).
+
+See [Engineering health](docs/engineering-health.md) for automated PR reviews, weekly reports and terminal screenshot checks.
