@@ -22,9 +22,9 @@ from omnix_cli.core.exceptions import OmnixError
 from omnix_cli.core.state_manager import StateManager
 from omnix_cli.integrations.omnix_auth import CredentialStore, OmnixAuthError
 from omnix_cli.tui.catalog import Command, command_path, commands_for
-from omnix_cli.tui.presentation import artifact_snapshot, project_context
 from omnix_cli.tui.runner import command_environment, invocation, needs_terminal
 from omnix_cli.tui.sessions import change_session
+from omnix_cli.tui.workspace import artifact_snapshot, project_context
 
 PROTOCOL_VERSION = 1
 MAX_OUTPUT_CHARS = 524_288

@@ -93,7 +93,7 @@ jobs:
         run: |
           cp packaging/install.sh dist/
           cd dist
-          sha256sum omnix-*.tar.gz omnix_cli-*.tar.gz *.whl install.sh > SHA256SUMS
+          sha256sum -- omnix-*.tar.gz omnix_cli-*.tar.gz *.whl install.sh > SHA256SUMS
       - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
         with:
           subject-path: |
