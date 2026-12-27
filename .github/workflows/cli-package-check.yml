@@ -80,6 +80,16 @@ jobs:
           printf '' | TERM=dumb "$OMNIX_BINARY" | tee "$RUNNER_TEMP/omnix-tui-startup.txt"
           grep -q "Omnix CLI" "$RUNNER_TEMP/omnix-tui-startup.txt"
 
+      - name: Verify model discovery through the packaged terminal
+        env:
+          OMNIX_PYTHON: ${{ github.workspace }}/cli/engine/.venv/bin/python
+        run: |
+          set -o pipefail
+          printf '/models\n/exit\n' | "$OMNIX_BINARY" tui --plain --fail-on-error \
+            --workspace "$RUNNER_TEMP/omnix-package-smoke" > "$RUNNER_TEMP/omnix-models.txt"
+          grep -Fxq 'master' "$RUNNER_TEMP/omnix-models.txt"
+          grep -Fxq 'provider: <unset>' "$RUNNER_TEMP/omnix-models.txt"
+
       - name: Exercise the native terminal in a pseudo-terminal
         env:
           UV_PROJECT_ENVIRONMENT: ${{ runner.temp }}/omnix-test-environment
