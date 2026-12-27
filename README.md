@@ -114,6 +114,7 @@ with `/chat` in the terminal. Previews continue after you exit.
 
 Use trusted projects. Framework servers run local project code. Omnix launches
 the installed entry point directly and binds new previews to `127.0.0.1`.
+Static previews use that address directly and start without a hostname lookup.
 For a custom script, start it yourself.
 
 ```sh
