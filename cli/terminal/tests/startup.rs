@@ -33,3 +33,31 @@ fn invalid_workspace_prints_the_supplied_path() {
         "{error}"
     );
 }
+
+#[test]
+fn empty_workspace_values_print_the_missing_path_error() {
+    for args in [
+        vec!["--workspace="],
+        vec!["--workspace", ""],
+        vec!["-w", ""],
+        vec!["tui", "--workspace="],
+        vec!["tui", "--workspace", ""],
+        vec!["tui", "-w", ""],
+    ] {
+        let output = Command::new(env!("CARGO_BIN_EXE_omnix"))
+            .args(&args)
+            .stdin(Stdio::null())
+            .output()
+            .expect("run the native launcher");
+
+        assert!(
+            !output.status.success(),
+            "args {args:?} unexpectedly succeeded"
+        );
+        assert_eq!(
+            String::from_utf8_lossy(&output.stderr).trim(),
+            "Error: --workspace requires a path",
+            "args {args:?}"
+        );
+    }
+}
