@@ -294,4 +294,7 @@ who have helped improve Omnix CLI. Report problems in
 [security policy](SECURITY.md) for private reports. The project uses the
 [MIT license](LICENSE).
 
+[macOS engine checks](CONTRIBUTING.md#macos-engine-checks) run on Intel by default.
+Maintainers can select Apple silicon for a manual run.
+
 See [Engineering health](docs/engineering-health.md) for automated PR reviews, weekly reports and terminal screenshot checks.

@@ -7,6 +7,11 @@ on:
     branches: [main]
     paths: ["cli/engine/**", "cli/terminal/**", "packaging/**", "LICENSE", ".github/workflows/cli-*.yml"]
   workflow_dispatch:
+    inputs:
+      apple_silicon:
+        description: Run the macOS engine tests on Apple silicon
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -23,7 +28,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os:
+          - ubuntu-latest
+          - windows-latest
+          # Use the package checks' Intel pool unless a maintainer requests native arm64.
+          - ${{ inputs.apple_silicon && 'macos-latest' || 'macos-26-intel' }}
         python: ["3.12", "3.14"]
     defaults:
       run:
