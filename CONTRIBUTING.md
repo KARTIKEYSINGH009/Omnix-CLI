@@ -33,6 +33,20 @@ for behavior changes. For terminal changes, include the terminal, platform, size
 and screenshots or a transcript when relevant. For installer or packaging
 changes, use the [packaging guide](packaging/README.md).
 
+### macOS engine checks
+
+**CLI checks** runs Python 3.12 and 3.14 on Intel macOS for pull requests
+and pushes to `main`. This avoids the Apple silicon queue when capacity is
+limited. The installer fixtures simulate Apple silicon for archive selection
+and verify that public installs on Intel are rejected.
+
+For a native check, wait for the automatic run on that branch to finish.
+Open **Actions → CLI checks → Run workflow**, select the branch, and enable
+**Run the macOS engine tests on Apple silicon**. Confirm
+both macOS jobs passed for the intended commit. A cancelled job gives no
+test result. Verify the [draft launcher on Apple silicon](packaging/README.md#verifying-the-mac-launcher)
+before publishing.
+
 ## Your first PR and your next one
 
 For a first contribution, choose one small issue, read the related code or documentation, and keep the change focused. A short proposal in the issue is useful when the intended behaviour is unclear. After your first PR, use the review to understand the project's conventions, then pick a narrowly scoped follow-up rather than combining unrelated changes.
