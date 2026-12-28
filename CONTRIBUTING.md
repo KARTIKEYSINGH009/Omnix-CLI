@@ -136,13 +136,37 @@ contributor credits** from the repository's **Actions** tab with `main` selected
 
 ## Maintainer release checklist
 
-1. Confirm the package version in `cli/engine/pyproject.toml` and the native version in
-   `cli/terminal/Cargo.toml`, and update their lockfiles when the versions change.
-2. Merge the reviewed release commit into `main`.
-3. Create a draft GitHub Release targeting the exact commit with tag `v<version>`.
-4. Dispatch **CLI release artifacts** on `main` with that tag. Check the workflow,
-   assets, and checksums. Run the [Mac verification](packaging/README.md#verifying-the-mac-launcher)
-   on Apple silicon with the downloaded draft before publishing.
+Before merging, check the PR labels. The first matching rule applies.
+
+| Label | Result |
+| --- | --- |
+| `skip-release` | Skip this draft |
+| `breaking-change` | Increase the major version |
+| `feature` or `enhancement` | Increase the minor version |
+| Anything else | Increase the patch version |
+
+1. Merge a reviewed PR into `main`. Changes to `cli/engine/`, `cli/terminal/`,
+   `packaging/`, `LICENSE` or `.github/workflows/cli-*.yml` trigger **CLI checks**.
+   Direct pushes, documentation-only changes and commits already covered by a
+   stable tag or versioned draft do not create another draft.
+2. Wait for the engine, Windows launcher and package checks. The workflow selects
+   the next version above the highest stable source, tag or release version,
+   including drafts. It updates the Python and Rust versions and lockfiles in
+   build checkouts only. The generated notes and assets go into a draft targeting
+   the tested merge commit.
+3. Review the target commit, version, notes, checksums and attestations. Run the
+   [Mac verification](packaging/README.md#verifying-the-mac-launcher) on Apple
+   silicon with the downloaded draft. Publish it manually when ready.
+
+If a build fails, inspect existing drafts and tags before retrying the full
+**CLI checks** run. A changed release plan stops attachment. Check for incomplete
+asset uploads before retrying. Existing assets are never overwritten automatically.
+
+The manual **CLI release artifacts** workflow still accepts an existing draft
+targeting the exact current `main` SHA with a tag matching the checked-in
+version. For an automatic draft, retry the original **CLI checks** run if no
+draft was created. For a partially uploaded draft, reconcile the missing files
+against that run's verified `cli-release-bundle` before publication.
 
 See the [architecture](docs/architecture.md), [packaging guide](packaging/README.md),
 and [GitHub release documentation](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository).
