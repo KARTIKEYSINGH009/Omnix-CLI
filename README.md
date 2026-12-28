@@ -261,6 +261,14 @@ The CLI has one command, `omnix`. For contributions, choose the area that owns t
 | [cli/terminal](cli/terminal/) | Native Rust terminal UI and unified launcher |
 | [packaging/](packaging/) | Platform archives, installer, and install verification |
 
+### Release drafts
+
+After an eligible pull request merges into `main` and passes CI, GitHub Actions
+prepares a versioned draft with release notes, Linux and macOS packages, Python
+distributions, the installer, and checksums. A maintainer reviews and publishes
+the draft. Until then, the installer continues to use the latest public release.
+See the [release checklist](CONTRIBUTING.md#maintainer-release-checklist).
+
 ### Build from source
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and
