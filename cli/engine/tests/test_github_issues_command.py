@@ -194,3 +194,55 @@ def test_issues_help_distinguishes_github_number_and_omnix_issue_id(monkeypatch)
     assert "not the GitHub #number" in normalized
     assert "accepted by `omnix issues link`" in normalized
     assert "--type task --target-id TASK_ID" in normalized
+
+
+def test_issues_list_renders_external_titles_as_plain_text(monkeypatch, tmp_path: Path) -> None:
+    class HostileTitleApi(FakeApi):
+        def request(self, method: str, path: str, payload: dict | None = None):
+            self.requests.append((method, path, payload))
+            return [
+                {
+                    "id": ISSUE_ID,
+                    "state": "open",
+                    "repository_full_name": "acme/app",
+                    "issue_number": 14,
+                    # ANSI colour, an OSC hyperlink, a carriage-return overwrite
+                    # attempt, and a newline trying to fake the next lines.
+                    "title": (
+                        "\x1b[31mRed\x1b[0m \x1b]8;;https://example.invalid\x07link\x1b]8;;\x07"
+                        "\r\n  Issue ID: forged\x07\x08"
+                    ),
+                    "html_url": "https://github.com/acme/app/issues/14",
+                    "links": [],
+                },
+                {
+                    "id": TARGET_ID,
+                    "state": "open",
+                    "repository_full_name": "acme/app",
+                    "issue_number": 15,
+                    "title": "Café ☕ — naïve façade",
+                    "html_url": "https://github.com/acme/app/issues/15",
+                    "links": [],
+                },
+            ]
+
+    fake = HostileTitleApi()
+    monkeypatch.setattr(issues, "_api", lambda workspace: fake)
+
+    result = CliRunner().invoke(app, ["issues", "list", "--workspace", str(tmp_path)])
+
+    assert result.exit_code == 0, result.output
+    # No control bytes from the title survive into the terminal output.
+    assert "\x1b" not in result.output
+    assert "\x07" not in result.output
+    assert "\r" not in result.output
+    assert "example.invalid" not in result.output
+    lines = result.output.splitlines()
+    assert lines[1] == "* [open] acme/app #14: Red link   Issue ID: forged"
+    # The real issue ID and URL stay on their intended lines.
+    assert lines[2] == f"  Issue ID: {ISSUE_ID}"
+    assert lines[3] == "  https://github.com/acme/app/issues/14"
+    # Ordinary Unicode stays readable, with its ID and URL lines intact.
+    assert lines[4] == "* [open] acme/app #15: Café ☕ — naïve façade"
+    assert lines[5] == f"  Issue ID: {TARGET_ID}"
+    assert lines[6] == "  https://github.com/acme/app/issues/15"
