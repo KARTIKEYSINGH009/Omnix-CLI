@@ -174,7 +174,11 @@ def test_config_accepts_registered_custom_provider_alias(
 ) -> None:
     home = tmp_path / "home"
     home.mkdir()
+    # Windows resolves the home directory via USERPROFILE, POSIX via HOME;
+    # set both so the fixture isolates the real home on every platform.
     monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("USERPROFILE", str(home))
+    assert Path.home() == home
 
     def build_registry(settings: Settings | None = None) -> ProviderRegistry:
         registry = ProviderRegistry(settings=settings)
