@@ -121,11 +121,14 @@ def issues_command(
 _ESCAPE_SEQUENCES = re.compile(
     r"\x1b\][^\x07\x1b]*(?:\x07|\x1b\\|\Z)"  # OSC ... BEL / ST / end
     r"|\x1b[PX^_][^\x1b]*(?:\x1b\\|\Z)"  # DCS / SOS / PM / APC ... ST / end
-    r"|\x1b\[[0-?]*[ -/]*[@-~]"  # CSI
-    r"|\x1b[ -/]*[@-~]"  # remaining ESC sequences, e.g. charset selection
+    # CSI / remaining ESC / C1 CSI: complete, cut off at the end, or
+    # interrupted mid-string by a non-printable byte (the parameter bytes
+    # must not leak as text when no final byte ever arrives).
+    r"|\x1b\[[0-?]*[ -/]*(?:[@-~]|(?![ -~]))"
+    r"|\x1b[ -/]*(?:[@-~]|(?![ -~]))"  # e.g. charset selection
     r"|\x9d[^\x07\x9c]*(?:\x07|\x9c|\Z)"  # C1 OSC
     r"|[\x90\x98\x9e\x9f][^\x9c]*(?:\x9c|\Z)"  # C1 DCS / SOS / PM / APC
-    r"|\x9b[0-?]*[ -/]*[@-~]"  # C1 CSI
+    r"|\x9b[0-?]*[ -/]*(?:[@-~]|(?![ -~]))"  # C1 CSI
 )
 _WHITESPACE_CONTROLS = re.compile(r"\r\n|[\t\n\r\v\f\x85\u2028\u2029]")
 _CONTROL_CHARACTERS = re.compile(r"[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069\ufeff]")
