@@ -273,3 +273,89 @@ def _artifact(artifact_id: str) -> Artifact:
         artifact_type=ArtifactType.FRONTEND_COMPONENT,
         content="some content",
     )
+
+
+def _save_task_artifacts(state_manager: StateManager) -> None:
+    for artifact_id, task_id in (
+        ("art_one", "task-1"),
+        ("art_one_b", "task-1"),
+        ("art_ten", "task-10"),
+    ):
+        state_manager.save_artifact(
+            Artifact(
+                id=artifact_id,
+                task_id=task_id,
+                agent="backend",
+                title=f"Artifact {artifact_id}",
+                artifact_type=ArtifactType.API_DESIGN,
+                content="some content",
+            )
+        )
+
+
+@pytest.mark.parametrize(
+    ("task_id", "expected_ids", "excluded_id"),
+    [
+        ("task-1", ["art_one", "art_one_b"], "art_ten"),
+        ("task-10", ["art_ten"], "art_one"),
+    ],
+)
+def test_artifacts_task_id_filter_matches_exactly_in_table_and_json(
+    tmp_path: Path, task_id: str, expected_ids: list[str], excluded_id: str
+) -> None:
+    state_manager = _initialized_project(tmp_path)
+    _save_task_artifacts(state_manager)
+
+    table = runner.invoke(app, ["artifacts", "--task-id", task_id, "-w", str(tmp_path)])
+    assert table.exit_code == 0
+    for artifact_id in expected_ids:
+        assert artifact_id in table.stdout
+    assert excluded_id not in table.stdout
+
+    as_json = runner.invoke(
+        app, ["artifacts", "--json", "--task-id", task_id, "-w", str(tmp_path)]
+    )
+    assert as_json.exit_code == 0
+    payload = json.loads(as_json.stdout)
+    assert sorted(item["id"] for item in payload) == sorted(expected_ids)
+    assert {item["task_id"] for item in payload} == {task_id}
+    # The JSON field names are unchanged by filtering.
+    assert all(
+        set(item) == {"id", "title", "task_id", "agent", "artifact_type"} for item in payload
+    )
+
+
+def test_artifacts_task_id_filter_unmatched(tmp_path: Path) -> None:
+    state_manager = _initialized_project(tmp_path)
+    _save_task_artifacts(state_manager)
+
+    table = runner.invoke(app, ["artifacts", "--task-id", "task-99", "-w", str(tmp_path)])
+    assert table.exit_code == 0
+    assert table.stdout.strip() == "No artifacts found for task 'task-99'."
+
+    as_json = runner.invoke(
+        app, ["artifacts", "--json", "--task-id", "task-99", "-w", str(tmp_path)]
+    )
+    assert as_json.exit_code == 0
+    assert json.loads(as_json.stdout) == []
+
+
+def test_artifacts_task_id_filter_preserves_unreadable_record_handling(
+    tmp_path: Path,
+) -> None:
+    state_manager = _initialized_project(tmp_path)
+    _save_task_artifacts(state_manager)
+    (state_manager.artifacts_dir / "broken.json").write_text("{not valid json", encoding="utf-8")
+
+    table = runner.invoke(app, ["artifacts", "--task-id", "task-1", "-w", str(tmp_path)])
+    assert table.exit_code == 0
+    assert "art_one" in table.stdout
+    assert "art_ten" not in table.stdout
+    assert "Skipped 1 unreadable artifact record." in table.stderr
+
+    as_json = runner.invoke(
+        app, ["artifacts", "--json", "--task-id", "task-1", "-w", str(tmp_path)]
+    )
+    assert as_json.exit_code == 1
+    assert as_json.stdout == ""
+    assert "broken.json" in as_json.stderr
